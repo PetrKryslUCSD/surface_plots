@@ -1,0 +1,31 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Fri Dec 18 08:41:36 2026
+
+@author: pkonl
+"""
+
+import numpy as np
+
+def sphere(radius=1.0):
+    """
+    Define sphere.
+
+    The Abaqus convention of the spherical coordinate system is used.
+    u is the azimuthal angle in the xy-plane from the x-axis. 
+    v is the polar angle from the xy-plane. 
+    """
+    def X(u, v): return radius * np.cos(u) * np.cos(v)
+    def Y(u, v): return radius * np.sin(u) * np.cos(v)
+    def Z(u, v): return radius * np.sin(v)
+    return (X, Y, Z)
+
+def torus(R=2, r=1):
+    """
+    Define torus.
+    """
+    def X(u, v): return (R + r * np.cos(v)) * np.cos(u)
+    def Y(u, v): return (R + r * np.cos(v)) * np.sin(u)
+    def Z(u, v): return r * np.sin(v)
+    return (X, Y, Z)
+

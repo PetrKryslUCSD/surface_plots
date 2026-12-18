@@ -1,0 +1,101 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Fri Dec 18 08:38:24 2026
+
+"""
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib import cm
+from mpl_toolkits.mplot3d import Axes3D
+from matplotlib.ticker import LinearLocator
+from matplotlib.widgets import Slider, Button
+from scipy.special import sph_harm_y  
+
+def setup():
+    fig = plt.figure(dpi=150)
+    ax = fig.add_subplot(111, projection='3d')
+    return fig
+
+def show(fig):
+    ax = fig.get_axes()[0]
+    ax.view_init(elev=30, azim=45)
+    ax.grid(True, linestyle='--', alpha=0.4)
+    plt.tight_layout(pad=3.0)
+    
+    # ax.set_title(title, fontsize=16, pad=20)
+    ax.set_xlabel('X', fontsize=12, labelpad=15)
+    ax.set_ylabel('Y', fontsize=12, labelpad=15)
+    ax.set_zlabel('Z', fontsize=12, labelpad=15)
+    
+    ax.set_aspect("equal")
+    plt.show()
+    return fig
+
+def plot_parametric_surface(fig, 
+                            X_func, Y_func, Z_func, 
+                            u_range=(0, 2*np.pi), v_range=(0, np.pi),
+                            u_resolution=20, v_resolution=10):
+    """
+    Plot parametric surface.
+    
+    Parameters
+    ----------
+        fig: matplotlib figure object
+        X_func, Y_func, Z_func: functions (u, v) -> x,y,z
+        u_range, v_range: range of the parametric coordinates
+        resolution: how many segments along each parametric dimension
+        
+    """
+    # Define the parametric grid
+    u = np.linspace(u_range[0], u_range[1], u_resolution)
+    v = np.linspace(v_range[0], v_range[1], v_resolution)
+    U, V = np.meshgrid(u, v)
+    
+    # Define the coordinates in the embedding space
+    X = X_func(U, V)
+    Y = Y_func(U, V)
+    Z = Z_func(U, V)
+    
+    ax = fig.get_axes()[0]
+    
+    surf = ax.plot_surface(X, Y, Z, cmap=cm.viridis, 
+                          linewidth=5, antialiased=True, 
+                          rstride=1, cstride=1, alpha=1.0)
+    
+    fig.colorbar(surf, shrink=0.5, aspect=10, pad=0.1)
+    return fig
+    
+
+
+def plot_parametric_wireframe(fig, 
+                            X_func, Y_func, Z_func, 
+                            u_range=(0, 1.0), v_range=(0, 1.0),
+                            u_resolution=20, v_resolution=10):
+    """
+    Plot parametric wireframe.
+    
+    Parameters
+    ----------
+        X_func, Y_func, Z_func: functions (u, v) -> x,y,z
+        u_range, v_range: range of the parametric coordinates
+        u_resolution, v_resolution: number of segments along each parametric dimension
+        
+    """
+    stride = 10
+    # Define the parametric grid
+    u = np.linspace(u_range[0], u_range[1], stride * u_resolution)
+    v = np.linspace(v_range[0], v_range[1], stride * v_resolution)
+    U, V = np.meshgrid(u, v)
+    
+    # Define the coordinates in the embedding space
+    X = X_func(U, V)
+    Y = Y_func(U, V)
+    Z = Z_func(U, V)
+    
+    ax = fig.get_axes()[0]
+    
+    surf = ax.plot_wireframe(X, Y, Z, 
+                          linewidth=1, antialiased=True, 
+                          rstride=stride, cstride=stride, alpha=1.0)
+    return fig
