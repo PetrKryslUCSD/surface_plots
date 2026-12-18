@@ -20,6 +20,19 @@ def sphere(radius=1.0):
     def Z(u, v): return radius * np.sin(v)
     return (X, Y, Z)
 
+def cylinder(radius=1.0, height=2.0):
+    """
+    Define cylinder.
+
+    The Abaqus convention of the cylindrical coordinate system is used.
+    u is the azimuthal angle in the xy-plane from the x-axis.
+    v is the axial coordinate.
+    """
+    def X(u, v): return radius * np.cos(u)
+    def Y(u, v): return radius * np.sin(u)
+    def Z(u, v): return v
+    return (X, Y, Z)
+
 def torus(R=2, r=1):
     """
     Define torus.
