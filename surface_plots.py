@@ -2,6 +2,7 @@
 """
 Created on Fri Dec 18 08:38:24 2026
 
+@author: Petr Krysl
 """
 
 import numpy as np
@@ -30,6 +31,11 @@ def show(fig):
     
     ax.set_aspect("equal")
     plt.show()
+    return fig
+
+def set_title(fig, title):
+    ax = fig.get_axes()[0]
+    ax.set_title(title, fontsize=16, pad=20)
     return fig
 
 def plot_parametric_surface(fig, 
@@ -71,7 +77,8 @@ def plot_parametric_surface(fig,
 def plot_parametric_wireframe(fig, 
                             X_func, Y_func, Z_func, 
                             u_range=(0, 1.0), v_range=(0, 1.0),
-                            u_resolution=20, v_resolution=10):
+                            u_resolution=20, v_resolution=10, include="both",
+                            color="b"):
     """
     Plot parametric wireframe.
     
@@ -83,6 +90,16 @@ def plot_parametric_wireframe(fig,
         
     """
     stride = 10
+    if include == "both" or include == "u":
+        u_stride = stride
+    else:
+        u_stride = 0
+    
+    if include == "both" or include == "v":
+        v_stride = stride
+    else:
+        v_stride = 0
+
     # Define the parametric grid
     u = np.linspace(u_range[0], u_range[1], stride * u_resolution)
     v = np.linspace(v_range[0], v_range[1], stride * v_resolution)
@@ -97,5 +114,5 @@ def plot_parametric_wireframe(fig,
     
     surf = ax.plot_wireframe(X, Y, Z, 
                           linewidth=1, antialiased=True, 
-                          rstride=stride, cstride=stride, alpha=1.0)
+                          rstride=v_stride, cstride=u_stride, alpha=1.0, color=color)
     return fig
