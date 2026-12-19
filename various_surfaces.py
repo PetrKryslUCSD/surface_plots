@@ -59,9 +59,16 @@ def _N4(xi, eta):
                   (xi - 1) * (eta + 1) / -4]).reshape(4, 1)
 
 def q4fe(xyz):
-    def X(u, v): return dot(xyz[:, 0], _N4(u, v))
-    def Y(u, v): return dot(xyz[:, 1], _N4(u, v))
-    def Z(u, v): return dot(xyz[:, 2], _N4(u, v))
+    def interp(u, v, d):
+        d.reshape(4, 1)
+        res = u.copy()
+        for j in range(u.shape[0]):
+            for i in range(u.shape[1]):
+                res[j, i] = np.dot(d, _N4(u[j, i], v[j, i]))[0]
+        return res
+    def X(u, v): return interp(u, v, xyz[:, 0])
+    def Y(u, v): return interp(u, v, xyz[:, 1])
+    def Z(u, v): return interp(u, v, xyz[:, 2])
     return (X, Y, Z)
 
 
