@@ -6,6 +6,7 @@ Created on Fri Dec 18 08:41:36 2026
 """
 
 import numpy as np
+import math
 
 def sphere(radius=1.0):
     """
@@ -40,5 +41,14 @@ def torus(R=2, r=1):
     def X(u, v): return (R + r * np.cos(v)) * np.cos(u)
     def Y(u, v): return (R + r * np.cos(v)) * np.sin(u)
     def Z(u, v): return r * np.sin(v)
+    return (X, Y, Z)
+
+def monge_sphere(radius=1.0):
+    """
+    Define sphere in Monge form.
+    """
+    def X(u, v): return u
+    def Y(u, v): return v
+    def Z(u, v): return np.sqrt(radius**2 - u**2 - v**2)
     return (X, Y, Z)
 
