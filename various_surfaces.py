@@ -62,9 +62,8 @@ def q4fe(xyz):
     def interp(u, v, d):
         d.reshape(4, 1)
         res = u.copy()
-        for j in range(u.shape[0]):
-            for i in range(u.shape[1]):
-                res[j, i] = np.dot(d, _N4(u[j, i], v[j, i]))[0]
+        for j, _v in np.ndenumerate(u):
+            res[j] = np.dot(d, _N4(u[j], v[j]))[0]
         return res
     def X(u, v): return interp(u, v, xyz[:, 0])
     def Y(u, v): return interp(u, v, xyz[:, 1])
