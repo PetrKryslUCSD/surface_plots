@@ -29,6 +29,6 @@ fig = setup()
 # This is a spherical cap, not a full sphere. The internal angle v is limited to pi/4.
 plot_parametric_surface(fig, gfuncs, 
                             u_range=(0, np.pi), v_range=(0, height),
-                            u_resolution=32, v_resolution=15, color='r')
+                            u_resolution=32, v_resolution=15, color=None)
 set_title(fig, "Cylinder, half, surface")
 show(fig)
