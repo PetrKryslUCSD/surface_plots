@@ -19,7 +19,7 @@ def sphere(radius=1.0):
     def X(u, v): return radius * np.cos(u) * np.cos(v)
     def Y(u, v): return radius * np.sin(u) * np.cos(v)
     def Z(u, v): return radius * np.sin(v)
-    return (X, Y, Z)
+    return {'X': X, 'Y': Y, 'Z': Z}
 
 def cylinder(radius=1.0, height=2.0):
     """
@@ -32,7 +32,7 @@ def cylinder(radius=1.0, height=2.0):
     def X(u, v): return radius * np.cos(u)
     def Y(u, v): return radius * np.sin(u)
     def Z(u, v): return v
-    return (X, Y, Z)
+    return {'X': X, 'Y': Y, 'Z': Z}
 
 def torus(R=2, r=1):
     """
@@ -41,7 +41,7 @@ def torus(R=2, r=1):
     def X(u, v): return (R + r * np.cos(v)) * np.cos(u)
     def Y(u, v): return (R + r * np.cos(v)) * np.sin(u)
     def Z(u, v): return r * np.sin(v)
-    return (X, Y, Z)
+    return {'X': X, 'Y': Y, 'Z': Z}
 
 def monge_sphere(radius=1.0):
     """
@@ -50,7 +50,7 @@ def monge_sphere(radius=1.0):
     def X(u, v): return u
     def Y(u, v): return v
     def Z(u, v): return np.sqrt(radius**2 - u**2 - v**2)
-    return (X, Y, Z)
+    return {'X': X, 'Y': Y, 'Z': Z}
 
 def _N4(xi, eta):
     return np.array([(xi - 1) * (eta - 1) / 4,
@@ -69,7 +69,7 @@ def q4fe(xyz):
     def X(u, v): return interp(u, v, xyz[:, 0])
     def Y(u, v): return interp(u, v, xyz[:, 1])
     def Z(u, v): return interp(u, v, xyz[:, 2])
-    return (X, Y, Z)
+    return {'X': X, 'Y': Y, 'Z': Z}
 
 
         

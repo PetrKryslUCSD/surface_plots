@@ -39,18 +39,19 @@ def set_title(fig, title):
     return fig
 
 def plot_parametric_surface(fig, 
-                            X_func, Y_func, Z_func, 
+                            gfuncs, 
                             u_range=(0, 2*np.pi), v_range=(0, np.pi),
-                            u_resolution=20, v_resolution=10):
+                            u_resolution=20, v_resolution=10, color=None):
     """
     Plot parametric surface.
     
     Parameters
     ----------
         fig: matplotlib figure object
-        X_func, Y_func, Z_func: functions (u, v) -> x,y,z
+        gfuncs: dictionary with keys 'X', 'Y', 'Z' mapping to functions (u, v) -> x,y,z
         u_range, v_range: range of the parametric coordinates
         resolution: how many segments along each parametric dimension
+        color: color of the surface
         
     """
     # Define the parametric grid
@@ -59,23 +60,28 @@ def plot_parametric_surface(fig,
     U, V = np.meshgrid(u, v)
     
     # Define the coordinates in the embedding space
-    X = X_func(U, V)
-    Y = Y_func(U, V)
-    Z = Z_func(U, V)
+    X = gfuncs['X'](U, V)
+    Y = gfuncs['Y'](U, V)
+    Z = gfuncs['Z'](U, V)
     
     ax = fig.get_axes()[0]
     
-    surf = ax.plot_surface(X, Y, Z, cmap=cm.viridis, 
+    if color is None:
+        cmap = cm.viridis
+    else:
+        cmap = None
+        
+    surf = ax.plot_surface(X, Y, Z, cmap=cmap, color=color,
                           linewidth=5, antialiased=True, 
                           rstride=1, cstride=1, alpha=1.0)
-    
-    fig.colorbar(surf, shrink=0.5, aspect=10, pad=0.1)
+    if color is None:
+        fig.colorbar(surf, shrink=0.5, aspect=10, pad=0.1)
     return fig
     
 
 
 def plot_parametric_wireframe(fig, 
-                            X_func, Y_func, Z_func, 
+                            gfuncs, 
                             u_range=(0, 1.0), v_range=(0, 1.0),
                             u_resolution=20, v_resolution=10, include="both",
                             color="b"):
@@ -84,9 +90,11 @@ def plot_parametric_wireframe(fig,
     
     Parameters
     ----------
-        X_func, Y_func, Z_func: functions (u, v) -> x,y,z
+        gfuncs: dictionary with keys 'X', 'Y', 'Z' mapping to functions (u, v) -> x,y,z
         u_range, v_range: range of the parametric coordinates
         u_resolution, v_resolution: number of segments along each parametric dimension
+        include: which parametric coordinate curves to include ("u", "v", "both")
+        color: color of the wireframe
         
     """
     stride = 10
@@ -106,9 +114,9 @@ def plot_parametric_wireframe(fig,
     U, V = np.meshgrid(u, v)
     
     # Define the coordinates in the embedding space
-    X = X_func(U, V)
-    Y = Y_func(U, V)
-    Z = Z_func(U, V)
+    X = gfuncs['X'](U, V)
+    Y = gfuncs['Y'](U, V)
+    Z = gfuncs['Z'](U, V)
     
     ax = fig.get_axes()[0]
     

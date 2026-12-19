@@ -12,13 +12,13 @@ from various_surfaces import q4fe
 radius = 2.0
 height = 4.0
 
-X, Y, Z = q4fe(np.array([[0, 0, 0], [2, 0, 0], [2, 3, 0], [-1, 4, 1]]))
+gfuncs = q4fe(np.array([[0, 0, 0], [2, 0, 0], [2, 3, 0], [-1, 4, 1]]))
 
 fig = setup()
-plot_parametric_wireframe(fig, X, Y, Z, 
+plot_parametric_wireframe(fig, gfuncs, 
                             u_range=(-1, 1), v_range=(-1, 1),
                             u_resolution=5, v_resolution=5, include="u", color="r")
-plot_parametric_wireframe(fig, X, Y, Z, 
+plot_parametric_wireframe(fig, gfuncs, 
                             u_range=(-1, 1), v_range=(-1, 1),
                             u_resolution=5, v_resolution=5, include="v", color="b")
 set_title(fig, "Q4 FE, parametric coordinate curves")
