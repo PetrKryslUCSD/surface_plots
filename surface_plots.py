@@ -68,11 +68,14 @@ def plot_parametric_surface(fig,
     
     if color is None:
         cmap = cm.viridis
+        edgecolor = 'k'
     else:
         cmap = None
+        edgecolor = color
         
     surf = ax.plot_surface(X, Y, Z, cmap=cmap, color=color,
-                          linewidth=5, antialiased=True, 
+                           edgecolor=edgecolor,
+                          linewidth=0.5, antialiased=True, 
                           rstride=1, cstride=1, alpha=1.0)
     if color is None:
         fig.colorbar(surf, shrink=0.5, aspect=10, pad=0.1)
