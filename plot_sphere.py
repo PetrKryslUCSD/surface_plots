@@ -6,7 +6,7 @@ Created on Fri Dec 18 08:41:36 2026
 """
 
 import numpy as np
-from surface_plots import setup, show, set_title, plot_parametric_surface, plot_parametric_wireframe
+from surface_plots import setup, show, set_title, plot_parametric_surface, plot_parametric_wireframe, plot_tangent_vector
 from various_surfaces import sphere, monge_sphere
 
 gfuncs = sphere(radius=2.0)
@@ -20,6 +20,9 @@ plot_parametric_wireframe(fig, gfuncs, *ranges,
                           u_resolution=20, v_resolution=5, include="u", color="cyan")
 plot_parametric_wireframe(fig, gfuncs, *ranges,
                           u_resolution=20, v_resolution=5, include="v", color="yellow")
+for v in np.array([0.0, 0.2, 0.4]) * np.pi:
+    plot_tangent_vector(fig, gfuncs, u=[0.25], v=[v], direction="u", scale=1.0, color="cyan")
+    plot_tangent_vector(fig, gfuncs, u=[0.25], v=[v], direction="v", scale=1.0, color="yellow")
 set_title(fig, "Half sphere, parametric coordinate curves")
 show(fig)
 
