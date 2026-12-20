@@ -33,16 +33,21 @@ show(fig)
 #                             u_resolution=32, v_resolution=15)
 # show(fig)
 
-radius = 12.0
+radius = 7.0
 gfuncs = monge_sphere(radius=radius)
+u_range=(-radius * 0.6, radius * 0.6)
+v_range=(-radius * 0.6, radius * 0.6)
+ranges = u_range, v_range
+u_resolution=10
+v_resolution=10
+resolutions = u_resolution, v_resolution
 
 fig = setup()
 # This is a spherical cap on the base of a square.
-plot_parametric_wireframe(fig, gfuncs,
-                            u_range=(-radius/2, radius/2), v_range=(-radius/2, radius/2),
-                            u_resolution=10, v_resolution=10, include="u", color="r")
-plot_parametric_wireframe(fig, gfuncs, 
-                            u_range=(-radius/2, radius/2), v_range=(-radius/2, radius/2),
-                            u_resolution=10, v_resolution=10, include="v", color="b")
+plot_parametric_wireframe(fig, gfuncs, *ranges, *resolutions, include="u", color="cyan")
+plot_parametric_wireframe(fig, gfuncs, *ranges, *resolutions, include="v", color="yellow")
+for v in np.array([0.0, 0.2, 0.4, 0.6]) * radius:
+    plot_tangent_vector(fig, gfuncs, u=[0.49 * radius], v=[v], direction="u", scale=1.0, color="cyan")
+    plot_tangent_vector(fig, gfuncs, u=[0.49 * radius], v=[v], direction="v", scale=1.0, color="yellow")
 set_title(fig, "Monge spherical cap, parametric coordinate curves")
 show(fig)
