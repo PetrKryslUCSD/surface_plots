@@ -15,67 +15,17 @@ from matplotlib.patches import FancyArrowPatch
 from matplotlib.patches import Arc, RegularPolygon
 from mpl_toolkits.mplot3d.proj3d import proj_transform
 from mpl_toolkits.mplot3d.axes3d import Axes3D
-from scipy.special import sph_harm_y  
-
-def tangent_vector(gfuncs, u, v, direction="u"):
-    """
-    Compute the tangent vector of the parametric surface at (u, v) in the specified direction.
-    
-    Parameters
-    ----------
-        gfuncs: dictionary with keys 'X', 'Y', 'Z' mapping to functions (u, v) -> x,y,z
-        u, v: parametric coordinates
-        direction: "u" or "v"
-        
-    Returns
-    -------
-        tangent vector as a numpy array [dx, dy, dz]
-    """
-    if direction not in ["u", "v"]:
-        raise ValueError("direction must be 'u' or 'v'")
-    if not 'dXdu' in gfuncs:
-        # Numerical differentiation will be used below
-        eps = 1e-8
-        if direction == "u":
-            du = eps
-            dv = 0
-        elif direction == "v":
-            du = 0
-            dv = eps
-        t_X = (gfuncs['X'](u + du, v + dv) - gfuncs['X'](u, v)) / eps
-        t_Y = (gfuncs['Y'](u + du, v + dv) - gfuncs['Y'](u, v)) / eps
-        t_Z = (gfuncs['Z'](u + du, v + dv) - gfuncs['Z'](u, v)) / eps
-    else:
-        if direction == "u":
-            t_X = gfuncs['dXdu'](u, v)
-            t_Y = gfuncs['dYdu'](u, v)
-            t_Z = gfuncs['dZdu'](u, v)
-        elif direction == "v":
-            t_X = gfuncs['dXdv'](u, v)
-            t_Y = gfuncs['dYdv'](u, v)
-            t_Z = gfuncs['dZdv'](u, v)
-    
-    return np.array([t_X[0], t_Y[0], t_Z[0]])
-
-def location(gfuncs, u, v):
-    """
-    Compute the location on the parametric surface at (u, v).
-    
-    Parameters
-    ----------
-        gfuncs: dictionary with keys 'X', 'Y', 'Z' mapping to functions (u, v) -> x,y,z
-        u, v: parametric coordinates
-        
-    Returns
-    -------
-        location as a numpy array [x, y, z]
-    """
-    x = gfuncs['X'](u, v)
-    y = gfuncs['Y'](u, v)
-    z = gfuncs['Z'](u, v)
-    return np.array([x[0], y[0], z[0]])
+from surface_utilities import tangent_vector, location
 
 def setup():
+    """
+    Set up a 3D matplotlib figure and axes with a gray background.
+
+    Returns
+    -------
+    fig
+        matplotlib figure object
+    """
     fig = plt.figure(dpi=150)
     ax = fig.add_subplot(111, projection='3d')
     fig.set_facecolor("#aaaaaa")
@@ -83,6 +33,19 @@ def setup():
     return fig
 
 def show(fig):
+    """
+    Display the 3D matplotlib figure with proper aspect ratio and view.
+
+    Parameters
+    ----------
+    fig
+        matplotlib figure object
+
+    Returns
+    -------
+    fig
+        matplotlib figure object
+    """
     ax = fig.get_axes()[0]
     ax.view_init(elev=30, azim=45)
     ax.grid(False, edgecolor="#aaaaaa", linestyle='--')
@@ -104,6 +67,21 @@ def show(fig):
     return fig
 
 def set_title(fig, title):
+    """
+    Set the title of the 3D matplotlib figure.
+
+    Parameters
+    ----------
+    fig
+        matplotlib figure object
+    title
+        title string
+
+    Returns
+    -------
+    fig
+        matplotlib figure object
+    """
     ax = fig.get_axes()[0]
     ax.set_title(title, fontsize=16, pad=20)
     return fig
@@ -117,12 +95,21 @@ def plot_parametric_surface(fig,
     
     Parameters
     ----------
-        fig: matplotlib figure object
-        gfuncs: dictionary with keys 'X', 'Y', 'Z' mapping to functions (u, v) -> x,y,z
-        u_range, v_range: range of the parametric coordinates
-        resolution: how many segments along each parametric dimension
-        color: color of the surface
+    fig
+        matplotlib figure object
+    gfuncs
+        dictionary with keys 'X', 'Y', 'Z' mapping to functions (u, v) -> x,y,z
+    u_range, v_range
+        range of the parametric coordinates
+    resolution
+        how many segments along each parametric dimension
+    color
+        color of the surface
         
+    Returns
+    -------
+    fig
+        matplotlib figure object
     """
     # Define the parametric grid
     u = np.linspace(u_range[0], u_range[1], u_resolution)
@@ -163,12 +150,21 @@ def plot_parametric_wireframe(fig,
     
     Parameters
     ----------
-        gfuncs: dictionary with keys 'X', 'Y', 'Z' mapping to functions (u, v) -> x,y,z
-        u_range, v_range: range of the parametric coordinates
-        u_resolution, v_resolution: number of segments along each parametric dimension
-        include: which parametric coordinate curves to include ("u", "v", "both")
-        color: color of the wireframe
+    gfuncs
+        dictionary with keys 'X', 'Y', 'Z' mapping to functions (u, v) -> x,y,z
+    u_range, v_range
+        range of the parametric coordinates
+    u_resolution, v_resolution
+        number of segments along each parametric dimension
+    include
+        which parametric coordinate curves to include ("u", "v", "both")
+    color
+        color of the wireframe
         
+    Returns
+    -------
+    fig
+        matplotlib figure object
     """
     stride = 10
     if include == "both" or include == "u":
@@ -237,24 +233,32 @@ def plot_tangent_vector(fig, gfuncs, u, v, direction="u", scale=1.0, color="cyan
 
     Parameters
     ----------
-    fig : matplotlib.figure.Figure
+    fig
+        matplotlib.figure.Figure
         The figure to plot on.
-    gfuncs : dict
+    gfuncs
+        dict
         The parametric surface functions.
-    u : array-like
+    u
+        array-like
         The u coordinates of the points where the tangent vectors are plotted.
-    v : array-like
+    v
+        array-like
         The v coordinates of the points where the tangent vectors are plotted.
-    direction : str, optional
+    direction
+        str, optional
         The direction of the tangent vector ("u" or "v"). Default is "u".
-    scale : float, optional
+    scale
+        float, optional
         The scale factor for the tangent vector. Default is 1.0.
-    color : str, optional
+    color
+        str, optional
         The color of the tangent vector. Default is "cyan".
     
     Returns
     -------
-    fig : matplotlib.figure.Figure
+    fig 
+        matplotlib.figure.Figure
         The figure with the tangent vector plotted.
     """
     u = np.array(u)
