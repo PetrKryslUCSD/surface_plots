@@ -78,12 +78,14 @@ def location(gfuncs, u, v):
 def setup():
     fig = plt.figure(dpi=150)
     ax = fig.add_subplot(111, projection='3d')
+    fig.set_facecolor("#DDDDDD")
+    ax.set_facecolor("#DDDDDD")
     return fig
 
 def show(fig):
     ax = fig.get_axes()[0]
     ax.view_init(elev=30, azim=45)
-    ax.grid(True, linestyle='--', alpha=0.4)
+    ax.grid(True, linestyle='--')
     plt.tight_layout(pad=3.0)
     
     # ax.set_title(title, fontsize=16, pad=20)
@@ -187,7 +189,7 @@ def plot_parametric_wireframe(fig,
     
     surf = ax.plot_wireframe(X, Y, Z, 
                           linewidth=1, antialiased=True, 
-                          rstride=v_stride, cstride=u_stride, alpha=1.0, color=color)
+                          rstride=u_stride, cstride=v_stride, alpha=1.0, color=color)
     return fig
 
 # From: https://gist.github.com/WetHat/1d6cd0f7309535311a539b42cccca89c
@@ -224,12 +226,36 @@ def _arrow3D(ax, x, y, z, dx, dy, dz, *args, **kwargs):
 setattr(Axes3D, "arrow3D", _arrow3D)
 
 def plot_tangent_vector(fig, gfuncs, u, v, direction="u", scale=1.0, color="cyan"):
+    """
+    Plot a tangent vector on a parametric surface.
+
+    Parameters
+    ----------
+    fig : matplotlib.figure.Figure
+        The figure to plot on.
+    gfuncs : dict
+        The parametric surface functions.
+    u : array-like
+        The u coordinates of the points where the tangent vectors are plotted.
+    v : array-like
+        The v coordinates of the points where the tangent vectors are plotted.
+    direction : str, optional
+        The direction of the tangent vector ("u" or "v"). Default is "u".
+    scale : float, optional
+        The scale factor for the tangent vector. Default is 1.0.
+    color : str, optional
+        The color of the tangent vector. Default is "cyan".
+    
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        The figure with the tangent vector plotted.
+    """
     u = np.array(u)
     v = np.array(v)
     ax = fig.get_axes()[0]
     p = location(gfuncs, u, v)
     t = tangent_vector(gfuncs, u, v, direction=direction)
-    print("Location:", p)
     ax.arrow3D(
                 p[0],
                 p[1],
@@ -237,7 +263,10 @@ def plot_tangent_vector(fig, gfuncs, u, v, direction="u", scale=1.0, color="cyan
                 scale * t[0],
                 scale * t[1],
                 scale * t[2],
-                mutation_scale=20,
+                mutation_scale=10,
                 arrowstyle="-|>",
+                shrinkA=0, shrinkB=0,
+                linewidth=3,
                 color=color,
             )
+    return fig
