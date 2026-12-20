@@ -78,14 +78,20 @@ def location(gfuncs, u, v):
 def setup():
     fig = plt.figure(dpi=150)
     ax = fig.add_subplot(111, projection='3d')
-    fig.set_facecolor("#DDDDDD")
-    ax.set_facecolor("#DDDDDD")
+    fig.set_facecolor("#aaaaaa")
+    ax.set_facecolor("#aaaaaa")
     return fig
 
 def show(fig):
     ax = fig.get_axes()[0]
     ax.view_init(elev=30, azim=45)
-    ax.grid(True, linestyle='--')
+    ax.grid(False, edgecolor="#aaaaaa", linestyle='--')
+    ax.xaxis.pane.fill = False
+    ax.yaxis.pane.fill = False
+    ax.zaxis.pane.fill = False
+    ax.xaxis.pane.set_edgecolor("#aaaaaa")
+    ax.yaxis.pane.set_edgecolor("#aaaaaa")
+    ax.zaxis.pane.set_edgecolor("#aaaaaa")
     plt.tight_layout(pad=3.0)
     
     # ax.set_title(title, fontsize=16, pad=20)

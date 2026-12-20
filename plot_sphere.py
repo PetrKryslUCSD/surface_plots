@@ -10,15 +10,16 @@ from surface_plots import setup, show, set_title, plot_parametric_surface, plot_
 from various_surfaces import sphere, monge_sphere
 
 gfuncs = sphere(radius=2.0)
+u_range=(0, 2*np.pi)
+v_range=(0, np.pi/2)
+ranges = u_range, v_range
     
 fig = setup()
 # This is a half sphere.
-plot_parametric_wireframe(fig, gfuncs,
-                            u_range=(0, 2*np.pi), v_range=(0, np.pi/2),
-                            u_resolution=20, v_resolution=5, include="u", color="r")
-plot_parametric_wireframe(fig, gfuncs, 
-                            u_range=(0, 2*np.pi), v_range=(0, np.pi/2),
-                            u_resolution=20, v_resolution=5, include="v", color="b")
+plot_parametric_wireframe(fig, gfuncs, *ranges,
+                          u_resolution=20, v_resolution=5, include="u", color="cyan")
+plot_parametric_wireframe(fig, gfuncs, *ranges,
+                          u_resolution=20, v_resolution=5, include="v", color="yellow")
 set_title(fig, "Half sphere, parametric coordinate curves")
 show(fig)
 
@@ -27,7 +28,6 @@ show(fig)
 # plot_parametric_surface(fig, X, Y, Z, 
 #                             u_range=(0, 2*np.pi), v_range=(np.pi/4, np.pi/2),
 #                             u_resolution=32, v_resolution=15)
-
 # show(fig)
 
 radius = 12.0
