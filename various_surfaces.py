@@ -53,10 +53,11 @@ def monge_sphere(radius=1.0):
     return {'X': X, 'Y': Y, 'Z': Z}
 
 def _N4(xi, eta):
-    return np.array([(xi - 1) * (eta - 1) / 4,
+    N = np.array([(xi - 1) * (eta - 1) / 4,
                   (xi + 1) * (eta - 1) / -4,
                   (xi + 1) * (eta + 1) / 4,
                   (xi - 1) * (eta + 1) / -4]).reshape(4, 1)
+    return N
 
 def q4fe(xyz):
     def interp(u, v, d):
@@ -70,5 +71,72 @@ def q4fe(xyz):
     def Z(u, v): return interp(u, v, xyz[:, 2])
     return {'X': X, 'Y': Y, 'Z': Z}
 
+      
+def _N9(xi, eta):
+    """
+    9-node quadrilateral Lagrange shape functions.
 
-        
+    Node order:
+      1 (-1,-1), 2 ( 1,-1), 3 ( 1, 1), 4 (-1, 1),
+      5 ( 0,-1), 6 ( 1, 0), 7 ( 0, 1), 8 (-1, 0),
+      9 ( 0, 0)
+
+    Returns
+    -------
+    N : ndarray, shape (9,)
+        Shape-function values.
+    dN : ndarray, shape (9, 2)
+        Derivatives [dN/dxi, dN/deta] for each node.
+    """
+    # 1D quadratic Lagrange functions at -1, 0, 1
+    Lx = np.array([
+        0.5 * xi * (xi - 1.0),
+        1.0 - xi**2,
+        0.5 * xi * (xi + 1.0)
+    ])
+    dLx = np.array([
+        xi - 0.5,
+        -2.0 * xi,
+        xi + 0.5
+    ])
+
+    Ly = np.array([
+        0.5 * eta * (eta - 1.0),
+        1.0 - eta**2,
+        0.5 * eta * (eta + 1.0)
+    ])
+    dLy = np.array([
+        eta - 0.5,
+        -2.0 * eta,
+        eta + 0.5
+    ])
+
+    # Tensor-product indices for the stated node ordering
+    indices = [
+        (0, 0), (2, 0), (2, 2), (0, 2),
+        (1, 0), (2, 1), (1, 2), (0, 1),
+        (1, 1)
+    ]
+
+    N = np.empty(9)
+    dN = np.empty((9, 2))
+
+    for a, (i, j) in enumerate(indices):
+        N[a] = Lx[i] * Ly[j]
+        dN[a, 0] = dLx[i] * Ly[j]  # dN/dxi
+        dN[a, 1] = Lx[i] * dLy[j]  # dN/deta
+
+    return N.reshape(9, 1)
+
+    
+def q9fe(xyz):
+    def interp(u, v, d):
+        d.reshape(9, 1)
+        res = u.copy()
+        for j, _v in np.ndenumerate(u):
+            res[j] = np.dot(d, _N9(u[j], v[j]))[0]
+        return res
+    def X(u, v): return interp(u, v, xyz[:, 0])
+    def Y(u, v): return interp(u, v, xyz[:, 1])
+    def Z(u, v): return interp(u, v, xyz[:, 2])
+    return {'X': X, 'Y': Y, 'Z': Z}
