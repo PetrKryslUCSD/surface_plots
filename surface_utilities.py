@@ -44,8 +44,9 @@ def tangent_vector(gfuncs, u, v, direction="u"):
             t_X = gfuncs['dXdv'](u, v)
             t_Y = gfuncs['dYdv'](u, v)
             t_Z = gfuncs['dZdv'](u, v)
-    
-    return np.array([t_X[0], t_Y[0], t_Z[0]])
+    if t_X.shape != ():
+        t_X, t_Y, t_Z = t_X[0], t_Y[0], t_Z[0]
+    return np.array([t_X, t_Y, t_Z])
 
 def location(gfuncs, u, v):
     """
@@ -64,3 +65,23 @@ def location(gfuncs, u, v):
     y = gfuncs['Y'](u, v)
     z = gfuncs['Z'](u, v)
     return np.array([x[0], y[0], z[0]])
+
+def metric_tensor(gfuncs, u, v):
+    """
+    Compute the metric tensor of the parametric surface at (u, v).
+    
+    Parameters
+    ----------
+        gfuncs: dictionary with keys 'X', 'Y', 'Z' mapping to functions (u, v) -> x,y,z
+        u, v: parametric coordinates
+        
+    Returns
+    -------
+        metric tensor as a 2x2 numpy array
+    """
+    tu = tangent_vector(gfuncs, u, v, direction="u")
+    tv = tangent_vector(gfuncs, u, v, direction="v")
+    E = np.dot(tu, tu)
+    F = np.dot(tu, tv)
+    G = np.dot(tv, tv)
+    return np.array([[E, F], [F, G]])
