@@ -89,7 +89,8 @@ def set_title(fig, title):
 def plot_parametric_surface(fig, 
                             gfuncs, 
                             u_range=(0, 2*np.pi), v_range=(0, np.pi),
-                            u_resolution=20, v_resolution=10, color=None):
+                            u_resolution=20, v_resolution=10, color=None,
+                            cmap = cm.viridis):
     """
     Plot parametric surface.
     
@@ -104,7 +105,12 @@ def plot_parametric_surface(fig,
     resolution
         how many segments along each parametric dimension
     color
-        color of the surface
+        color of the surface. Either 
+        - a single color string, or 
+        - a callable function that takes (gfuncs, U, V) and returns a 2D array 
+            of values to be mapped to colors using the colormap.
+    cmap
+        colormap to use if color is not specified
         
     Returns
     -------
@@ -123,19 +129,26 @@ def plot_parametric_surface(fig,
     
     ax = fig.get_axes()[0]
     
-    if color is None:
-        cmap = cm.viridis
-        edgecolor = 'k'
-    else:
-        cmap = None
-        edgecolor = color
+    edgecolor = 'k'
+    if not color is None:
+        if callable(color):
+            c = color(gfuncs, U, V)
+            facecolors = cmap(c/np.amax(c))
+            surf = ax.plot_surface(X, Y, Z, facecolors=facecolors,
+                                       edgecolor=edgecolor,
+                                      linewidth=0.5, antialiased=True, 
+                                      rstride=1, cstride=1, alpha=1.0)
+            fig.colorbar(surf, shrink=0.5, aspect=10, pad=0.1)
+        else:
+            surf = ax.plot_surface(X, Y, Z, color=color,
+                                       edgecolor=edgecolor,
+                                      linewidth=0.5, antialiased=True, 
+                                      rstride=1, cstride=1, alpha=1.0)
+    
         
-    surf = ax.plot_surface(X, Y, Z, cmap=cmap, color=color,
-                           edgecolor=edgecolor,
-                          linewidth=0.5, antialiased=True, 
-                          rstride=1, cstride=1, alpha=1.0)
-    if color is None:
-        fig.colorbar(surf, shrink=0.5, aspect=10, pad=0.1)
+    
+    
+        
     return fig
     
 
