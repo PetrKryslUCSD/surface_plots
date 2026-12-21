@@ -32,6 +32,6 @@ fig = setup()
 # This is a half cylinder.
 plot_parametric_surface(fig, gfuncs, 
                             u_range=(0, np.pi), v_range=(0, height),
-                            u_resolution=32, v_resolution=15, color=None)
+                            u_resolution=32, v_resolution=15)
 set_title(fig, "Cylinder, half, surface")
 show(fig)
