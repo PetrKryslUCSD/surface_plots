@@ -62,7 +62,7 @@ def _N4(xi, eta):
 def q4fe(xyz):
     def interp(u, v, d):
         d.reshape(4, 1)
-        res = u.copy()
+        res = np.zeros_like(u)
         for j, _v in np.ndenumerate(u):
             res[j] = np.dot(d, _N4(u[j], v[j]))[0]
         return res
@@ -132,7 +132,7 @@ def _N9(xi, eta):
 def q9fe(xyz):
     def interp(u, v, d):
         d.reshape(9, 1)
-        res = u.copy()
+        res = np.zeros_like(u)
         for j, _v in np.ndenumerate(u):
             res[j] = np.dot(d, _N9(u[j], v[j]))[0]
         return res
