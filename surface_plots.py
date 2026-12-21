@@ -89,7 +89,7 @@ def set_title(fig, title):
 def plot_parametric_surface(fig, 
                             gfuncs, 
                             u_range=(0, 2*np.pi), v_range=(0, np.pi),
-                            u_resolution=20, v_resolution=10, color=None,
+                            u_resolution=20, v_resolution=10, color="yellow",
                             cmap = cm.viridis):
     """
     Plot parametric surface.
