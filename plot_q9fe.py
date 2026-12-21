@@ -6,7 +6,11 @@ Created on Fri Dec 18 08:41:36 2026
 """
 
 import numpy as np
-from surface_plots import setup, show, set_title, plot_parametric_surface, plot_parametric_wireframe, plot_tangent_vector
+from numpy.linalg import det
+from surface_plots import (setup, show, set_title, 
+plot_parametric_surface, plot_parametric_wireframe, 
+plot_tangent_vector)
+from surface_utilities import metric_tensor
 from various_surfaces import q9fe
 
 radius = 2.0
@@ -35,4 +39,18 @@ fig = setup()
 plot_parametric_surface(fig, gfuncs, *ranges, 
                             u_resolution=15, v_resolution=15, color='r')
 set_title(fig, "Q9 FE, surface")
+show(fig)
+
+
+def colorf(gfuncs, U, V):
+    c = np.zeros_like(U)
+    for j, ignore in np.ndenumerate(U):
+        g = metric_tensor(gfuncs, U[j], V[j])
+        c[j] = det(g)
+    return c
+
+fig = setup()
+plot_parametric_surface(fig, gfuncs, *ranges, 
+                            u_resolution=32, v_resolution=15,
+                            color = colorf)
 show(fig)
